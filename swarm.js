@@ -1,5 +1,6 @@
 // Zwerm-intro: een groep cursors bouwt de zichtbare pagina op. Ze typen teksten
-// en tekenen knoppen. Geen libraries. Aan/uit-logica staat in de <head> van index.html.
+// en tekenen knoppen. Daarna bouwen ze elk blok verder op zodra het in beeld scrolt.
+// Geen libraries. Aan/uit-logica staat in de <head> van index.html.
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -7,88 +8,117 @@
   const TEXT = ".brand, nav a:not(.pill), h1, h2, h3, p, dt, dd, .mail, footer .wrap > span";
   const COLORS = ["#1F5F8B", "#16181D", "#3D86BF", "#174A6E", "#5B6676"];
   let running = false;
-  let aborted = false;
+  let agentNo = 0;
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-  const tween = (ms, f) => new Promise((done) => {
-    const t0 = performance.now();
-    const tick = (now) => {
-      if (aborted) return done();
-      const p = Math.min((now - t0) / ms, 1);
-      f(p);
-      if (p < 1) requestAnimationFrame(tick); else done();
-    };
-    requestAnimationFrame(tick);
-  });
-  const wait = (ms) => tween(ms, () => {});
   const tagOf = (el) => el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0]
     : el.getAttribute("href") ? `[href="${el.getAttribute("href")}"]` : "");
   const px = (v) => Math.round(v);
+  const within = (scope, sel) => [scope, ...scope.querySelectorAll(sel)].filter((el) => el.matches && el.matches(sel));
 
-  // Tekstregels van een element, samengevoegd per regel, in viewport-coördinaten.
-  function linesOf(el) {
+  // Tekstregels van een element, samengevoegd per regel, ten opzichte van (ox, oy).
+  function linesOf(el, ox, oy) {
     const r = document.createRange();
     r.selectNodeContents(el);
     const out = [];
     for (const q of r.getClientRects()) {
       if (!q.width) continue;
-      const mid = (q.top + q.bottom) / 2;
+      const mid = (q.top + q.bottom) / 2 - oy;
       const l = out.find((o) => mid > o.top && mid < o.bottom);
       if (l) {
-        l.left = Math.min(l.left, q.left); l.right = Math.max(l.right, q.right);
-        l.top = Math.min(l.top, q.top); l.bottom = Math.max(l.bottom, q.bottom);
-      } else out.push({ left: q.left, right: q.right, top: q.top, bottom: q.bottom });
+        l.left = Math.min(l.left, q.left - ox); l.right = Math.max(l.right, q.right - ox);
+        l.top = Math.min(l.top, q.top - oy); l.bottom = Math.max(l.bottom, q.bottom - oy);
+      } else out.push({ left: q.left - ox, right: q.right - ox, top: q.top - oy, bottom: q.bottom - oy });
     }
     return out.sort((a, b) => a.top - b.top);
   }
 
-  // Alles wat nu in beeld staat en opgebouwd moet worden.
-  function collect(H) {
+  // Alles binnen scope dat opgebouwd moet worden, in coördinaten ten opzichte van (ox, oy).
+  // keep(box) beslist per onderdeel of het meedoet (de intro neemt alleen wat in beeld staat).
+  function collect(scope, ox, oy, keep) {
     const units = [];
-    const inView = (b) => b.width > 0 && b.bottom > 0 && b.top < H;
-    for (const el of document.querySelectorAll(BOX)) {
-      const box = el.getBoundingClientRect();
-      if (inView(box)) units.push({ el, box, kind: "box", verb: "draw", tag: tagOf(el) });
+    const rel = (b) => ({ left: b.left - ox, top: b.top - oy, width: b.width, height: b.height, bottom: b.bottom - oy, right: b.right - ox });
+    for (const el of within(scope, BOX)) {
+      const b = el.getBoundingClientRect();
+      if (b.width > 0 && keep(b)) units.push({ el, box: rel(b), kind: "box", verb: "draw", tag: tagOf(el) });
     }
-    for (const el of document.querySelectorAll(TEXT)) {
+    for (const el of within(scope, TEXT)) {
       if (el.closest(BOX) || el.parentElement.closest(TEXT)) continue;
-      const box = el.getBoundingClientRect();
-      const lines = linesOf(el);
-      if (inView(box) && lines.length) units.push({ el, box, lines, kind: "text", verb: "type", tag: tagOf(el) });
+      const b = el.getBoundingClientRect();
+      const lines = linesOf(el, ox, oy);
+      if (b.width > 0 && keep(b) && lines.length) units.push({ el, box: rel(b), lines, kind: "text", verb: "type", tag: tagOf(el) });
     }
     return units;
   }
 
-  function run() {
-    const W = innerWidth;
-    const H = innerHeight;
-    const units = collect(H);
-    if (!units.length) { root.classList.remove("swarm-hide"); running = false; return; }
-    aborted = false;
-
-    // Startstand: alles in beeld verborgen, de lege opmaak (vlakken, achtergronden) zichtbaar.
+  function hide(units) {
     for (const u of units) {
       if (u.kind === "box") { u.el.style.opacity = "0"; u.el.style.transform = "scale(0.96)"; }
       else u.el.style.clipPath = "polygon(0 0, 0 0, 0 0)";
     }
-    root.classList.remove("swarm-hide");
+  }
+  function reveal(units) {
+    for (const u of units) {
+      const s = u.el.style;
+      s.clipPath = s.opacity = s.transform = s.transition = "";
+    }
+  }
+  // Wat nog niet gebouwd is (bij afbreken), vervaagt in beeld in plaats van ineens te verschijnen.
+  function revealSoft(units) {
+    const open = units.filter((u) => u.el.style.opacity === "0" || u.el.style.clipPath);
+    for (const u of open) { u.el.style.clipPath = ""; u.el.style.opacity = "0"; }
+    reveal(units.filter((u) => !open.includes(u)));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const u of open) {
+        u.el.style.transition = "opacity 0.45s ease, transform 0.45s ease";
+        u.el.style.opacity = "1";
+        u.el.style.transform = "";
+      }
+      setTimeout(() => reveal(open), 500);
+    }));
+  }
+  // Een laag met cursors, kaders en log vervaagt eerst en wordt dan pas verwijderd.
+  function fadeOut(layer) {
+    layer.style.transition = "opacity 0.45s ease";
+    layer.style.opacity = "0";
+    setTimeout(() => layer.remove(), 500);
+  }
 
-    const layer = document.createElement("div");
-    layer.id = "swarm";
-    document.body.appendChild(layer);
+  // Eén bouwronde: cursors bouwen `units` op in `layer`. Alle coördinaten zijn layer-coördinaten.
+  // cfg: { layer, units, W, n, start(i, n) -> [x, y], log?, abortOn?, safety }
+  function build(cfg) {
+    const { layer, W } = cfg;
+    const units = cfg.units.slice();
+    const all = cfg.units;
+    let aborted = false;
 
-    // Build-log rechtsonder (op smalle schermen verborgen via CSS).
+    const tween = (ms, f) => new Promise((done) => {
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (aborted) return done();
+        const p = Math.min((now - t0) / ms, 1);
+        f(p);
+        if (p < 1) requestAnimationFrame(tick); else done();
+      };
+      requestAnimationFrame(tick);
+    });
+    const wait = (ms) => tween(ms, () => {});
+
+    // Build-log rechtsonder (alleen bij de intro; op smalle schermen verborgen via CSS).
     const t0 = performance.now();
-    const logEl = document.createElement("div");
-    logEl.className = "log";
-    layer.appendChild(logEl);
-    const logLines = [];
-    const log = (line) => {
-      logLines.push(line);
-      if (logLines.length > 7) logLines.shift();
-      logEl.innerHTML = logLines.join("\n");
-    };
+    let log = () => {};
+    if (cfg.log) {
+      const logEl = document.createElement("div");
+      logEl.className = "log";
+      layer.appendChild(logEl);
+      const logLines = [];
+      log = (line) => {
+        logLines.push(line);
+        if (logLines.length > 7) logLines.shift();
+        logEl.innerHTML = logLines.join("\n");
+      };
+    }
 
     // Inspector-kader met tag en afmetingen, zoals in DevTools.
     function inspect(c, box, text) {
@@ -100,18 +130,19 @@
       return () => { el.style.opacity = "0"; setTimeout(() => el.remove(), 350); };
     }
 
-    const n = Math.min(units.length, W < 700 ? 3 : 5);
-    log(`<b>$</b> swarm build --agents ${n} --viewport ${W}x${H}`);
+    const n = cfg.n;
+    log(`<b>$</b> swarm build --agents ${n} --viewport ${W}x${innerHeight}`);
     log(`  ${units.length} elements queued`);
     const cursors = Array.from({ length: n }, (_, i) => {
-      const color = COLORS[i % COLORS.length];
+      const k = agentNo++;
+      const color = COLORS[k % COLORS.length];
       const el = document.createElement("div");
       el.className = "c";
       el.innerHTML = `<svg viewBox="0 0 16 20" width="18" height="22" aria-hidden="true"><path d="M1.5 1.5v14.2l3.9-3.7 2.6 6.1 2.6-1.1-2.6-6h5.5z" fill="${color}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg><span style="background:${color}"></span>`;
       layer.appendChild(el);
-      const a = (i / n) * Math.PI * 2 + Math.random() * 0.8;
-      const c = { el, color, id: `agent-${i + 1}`, label: el.querySelector("span"), x: W / 2 + Math.cos(a) * W * 0.75, y: H / 2 + Math.sin(a) * H * 0.75 };
-      setPos(c, c.x, c.y);
+      const [x, y] = cfg.start(i, n);
+      const c = { el, color, id: `agent-${(k % 5) + 1}`, label: el.querySelector("span"), x, y };
+      setPos(c, x, y);
       return c;
     });
 
@@ -232,35 +263,120 @@
       const ex = c.x < W / 2 ? -40 : W + 40;
       c.el.style.opacity = "0";
       await move(c, ex, c.y + (Math.random() - 0.5) * 200, 500);
+      c.el.remove();
     }
 
-    const all = units.slice();
     const skip = () => { aborted = true; };
-    // Klikken onderbreekt niet; scrollen wel, want dan kloppen de posities niet meer.
-    const events = ["keydown", "wheel", "scroll"];
+    const events = cfg.abortOn || [];
     events.forEach((e) => addEventListener(e, skip, { passive: true }));
-    const safety = setTimeout(skip, 9000);
+    const safety = setTimeout(skip, cfg.safety);
 
-    Promise.all(cursors.map(worker)).catch(skip).then(async () => {
+    return Promise.all(cursors.map(worker)).catch(skip).then(async () => {
       log(`<b>✓</b> build complete in ${((performance.now() - t0) / 1000).toFixed(2)}s`);
-      await wait(700);
+      if (cfg.log) await wait(700);
       clearTimeout(safety);
       events.forEach((e) => removeEventListener(e, skip));
-      for (const u of all) {
-        const s = u.el.style;
-        s.clipPath = s.opacity = s.transform = s.transition = "";
-      }
-      layer.remove();
-      running = false;
+      revealSoft(all);
     });
+  }
+
+  // Laat andere scripts weten wanneer de intro klaar is (hero-visual).
+  function finish() {
+    running = false;
+    delete root.dataset.intro;
+    document.dispatchEvent(new Event("swarm:done"));
+  }
+
+  // De intro: alles wat bij binnenkomst in beeld staat.
+  function intro() {
+    const W = innerWidth;
+    const H = innerHeight;
+    const units = collect(document, 0, 0, (b) => b.bottom > 0 && b.top < H);
+    if (!units.length) { root.classList.remove("swarm-hide"); finish(); return; }
+
+    // Startstand: alles in beeld verborgen, de lege opmaak (vlakken, achtergronden) zichtbaar.
+    hide(units);
+    root.classList.remove("swarm-hide");
+
+    const layer = document.createElement("div");
+    layer.id = "swarm";
+    document.body.appendChild(layer);
+
+    build({
+      layer, units, W, n: Math.min(units.length, W < 700 ? 3 : 5), log: true, safety: 9000,
+      // Klikken onderbreekt niet; scrollen wel, want deze laag staat vast in beeld.
+      abortOn: ["keydown", "wheel", "scroll"],
+      start: (i, n) => {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.8;
+        return [W / 2 + Math.cos(a) * W * 0.75, H / 2 + Math.sin(a) * H * 0.75];
+      },
+    }).then(() => {
+      fadeOut(layer);
+      finish();
+      blocks();
+    });
+  }
+
+  // Na de intro: elk blok onder de vouw staat leeg tot het in beeld scrolt; dan bouwt de zwerm het op.
+  // De laag hangt in de sectie zelf, zodat de bouw gewoon meescrolt.
+  function blocks() {
+    const pending = new Map();
+    for (const el of document.querySelectorAll("main section .wrap > *")) {
+      if (el.getBoundingClientRect().top < innerHeight) continue;
+      const host = el.closest("section");
+      const s = host.getBoundingClientRect();
+      const units = collect(el, s.left, s.top, () => true);
+      if (!units.length) continue;
+      hide(units);
+      pending.set(el, { host, units });
+    }
+    if (!pending.size) return;
+
+    const io = new IntersectionObserver((entries) => {
+      // Blokken die tegelijk in beeld komen, bouwt één zwerm per sectie samen op.
+      const groups = new Map();
+      for (const e of entries) {
+        if (!e.isIntersecting || !pending.has(e.target)) continue;
+        const p = pending.get(e.target);
+        pending.delete(e.target);
+        io.unobserve(e.target);
+        if (!groups.has(p.host)) groups.set(p.host, []);
+        groups.get(p.host).push(...p.units);
+      }
+      for (const [host, units] of groups) {
+        const layer = document.createElement("div");
+        layer.className = "swarm-block";
+        host.appendChild(layer);
+        const W = host.clientWidth;
+        const top = Math.min(...units.map((u) => u.box.top));
+        const bottom = Math.max(...units.map((u) => u.box.bottom));
+        build({
+          layer, units, W, n: Math.min(units.length, W < 700 ? 2 : 4), safety: 9000,
+          start: (i) => [i % 2 ? W + 30 : -30, top + Math.random() * (bottom - top + 120) - 60],
+        }).then(() => fadeOut(layer), () => { revealSoft(units); fadeOut(layer); });
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    for (const el of pending.keys()) io.observe(el);
+
+    // Verandert de opmaak (ander venster), dan kloppen de posities niet meer: laat alles meteen zien.
+    // Alleen bij een andere breedte: op mobiel verandert de hoogte al bij het scrollen (adresbalk).
+    const w0 = innerWidth;
+    const onResize = () => {
+      if (innerWidth === w0) return;
+      removeEventListener("resize", onResize);
+      for (const [el, p] of pending) { reveal(p.units); io.unobserve(el); }
+      pending.clear();
+    };
+    addEventListener("resize", onResize);
   }
 
   function play() {
     if (running) return;
     running = true;
+    root.dataset.intro = "1";
     root.classList.add("swarm-hide");
     document.fonts.ready.then(() => requestAnimationFrame(() => {
-      try { run(); } catch (err) { root.classList.remove("swarm-hide"); running = false; }
+      try { intro(); } catch (err) { root.classList.remove("swarm-hide"); finish(); }
     }));
   }
 
