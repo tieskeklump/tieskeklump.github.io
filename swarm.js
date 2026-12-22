@@ -1,14 +1,20 @@
 // Zwerm-intro: een groep cursors bouwt de zichtbare pagina op. Ze typen teksten
-// en tekenen knoppen. Daarna bouwen ze elk blok verder op zodra het in beeld scrolt.
+// en tekenen knoppen. Daarna typen ze per blok alleen de koppen zodra het in beeld scrolt;
+// de rest van het blok vervaagt dan meteen in beeld. Contact blijft altijd zichtbaar.
 // Geen libraries. Aan/uit-logica staat in de <head> van index.html.
 (() => {
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const BOX = ".btn, nav a.pill, .tags li, .contact-panel";
-  const TEXT = ".brand, nav a:not(.pill), h1, h2, h3, p, dt, dd, .mail, footer .wrap > span";
+  const BOX = ".btn, nav a.pill, .flows button, .flow-text, .lab-git, .lab-node";
+  const TEXT = ".brand, nav a:not(.pill), h1, h2, h3, p, .mail, footer .wrap > span";
   const COLORS = ["#1F5F8B", "#16181D", "#3D86BF", "#174A6E", "#5B6676"];
+  const HEAD = "h2, h3";
+  const ALWAYS = "#contact"; // nooit verbergen: het mailadres moet er altijd staan
+  // Tempo: factor op alle tijden van de cursors (lager = sneller).
+  const SPEED_INTRO = 0.65, SPEED_BLOCK = 0.5;
   let running = false;
   let agentNo = 0;
+  let dropBlocks = () => {}; // toont blokken die nog op hun beurt wachten
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -40,11 +46,12 @@
     const units = [];
     const rel = (b) => ({ left: b.left - ox, top: b.top - oy, width: b.width, height: b.height, bottom: b.bottom - oy, right: b.right - ox });
     for (const el of within(scope, BOX)) {
+      if (el.closest(ALWAYS)) continue;
       const b = el.getBoundingClientRect();
       if (b.width > 0 && keep(b)) units.push({ el, box: rel(b), kind: "box", verb: "draw", tag: tagOf(el) });
     }
     for (const el of within(scope, TEXT)) {
-      if (el.closest(BOX) || el.parentElement.closest(TEXT)) continue;
+      if (el.closest(BOX) || el.closest(ALWAYS) || el.parentElement.closest(TEXT)) continue;
       const b = el.getBoundingClientRect();
       const lines = linesOf(el, ox, oy);
       if (b.width > 0 && keep(b) && lines.length) units.push({ el, box: rel(b), lines, kind: "text", verb: "type", tag: tagOf(el) });
@@ -55,6 +62,7 @@
   function hide(units) {
     for (const u of units) {
       if (u.kind === "box") { u.el.style.opacity = "0"; u.el.style.transform = "scale(0.96)"; }
+      else if (u.kind === "fade") u.el.style.opacity = "0";
       else u.el.style.clipPath = "polygon(0 0, 0 0, 0 0)";
     }
   }
@@ -86,9 +94,10 @@
   }
 
   // Eén bouwronde: cursors bouwen `units` op in `layer`. Alle coördinaten zijn layer-coördinaten.
-  // cfg: { layer, units, W, n, start(i, n) -> [x, y], log?, abortOn?, safety }
+  // cfg: { layer, units, W, n, speed, start(i, n) -> [x, y], log?, abortOn?, safety }
+  // Geeft terug of de ronde is afgebroken.
   function build(cfg) {
-    const { layer, W } = cfg;
+    const { layer, W, speed } = cfg;
     const units = cfg.units.slice();
     const all = cfg.units;
     let aborted = false;
@@ -97,7 +106,7 @@
       const t0 = performance.now();
       const tick = (now) => {
         if (aborted) return done();
-        const p = Math.min((now - t0) / ms, 1);
+        const p = clamp((now - t0) / (ms * speed), 0, 1);
         f(p);
         if (p < 1) requestAnimationFrame(tick); else done();
       };
@@ -240,9 +249,10 @@
       setTimeout(() => sel.remove(), 350);
     }
 
-    // Eerste ronde: de grootste klussen (kop, lopende tekst) gaan meteen van start.
-    // Daarna pakt elke cursor steeds het dichtstbijzijnde onderdeel dat nog niet gebouwd is.
-    const work = (u) => (u.kind === "text" ? u.lines.reduce((s, l) => s + l.right - l.left, 0) : 0);
+    // Eerste ronde: koppen eerst (h1, dan de introtekst, dan h2/h3), daarna de langste teksten.
+    // Vervolgens pakt elke cursor steeds het dichtstbijzijnde onderdeel dat nog niet gebouwd is.
+    const rank = (el) => (el.matches("h1") ? 0 : el.matches(".lead") ? 1 : el.matches(HEAD) ? 2 : 3);
+    const work = (u) => (u.kind === "text" ? u.lines.reduce((s, l) => s + l.right - l.left, 0) : 0) - rank(u.el) * 1e5;
     async function worker(c, i) {
       await wait(i * 140);
       let first = true;
@@ -277,6 +287,7 @@
       clearTimeout(safety);
       events.forEach((e) => removeEventListener(e, skip));
       revealSoft(all);
+      return aborted;
     });
   }
 
@@ -289,6 +300,7 @@
 
   // De intro: alles wat bij binnenkomst in beeld staat.
   function intro() {
+    dropBlocks();
     const W = innerWidth;
     const H = innerHeight;
     const units = collect(document, 0, 0, (b) => b.bottom > 0 && b.top < H);
@@ -303,21 +315,23 @@
     document.body.appendChild(layer);
 
     build({
-      layer, units, W, n: Math.min(units.length, W < 700 ? 3 : 5), log: true, safety: 9000,
+      layer, units, W, n: Math.min(units.length, W < 700 ? 3 : 5), speed: SPEED_INTRO, log: true, safety: 9000,
       // Klikken onderbreekt niet; scrollen wel, want deze laag staat vast in beeld.
       abortOn: ["keydown", "wheel", "scroll"],
       start: (i, n) => {
         const a = (i / n) * Math.PI * 2 + Math.random() * 0.8;
         return [W / 2 + Math.cos(a) * W * 0.75, H / 2 + Math.sin(a) * H * 0.75];
       },
-    }).then(() => {
+    }).then((aborted) => {
       fadeOut(layer);
       finish();
-      blocks();
+      // Wie de intro overslaat, wil lezen: dan staat ook de rest van de pagina meteen klaar.
+      if (!aborted) blocks();
     });
   }
 
-  // Na de intro: elk blok onder de vouw staat leeg tot het in beeld scrolt; dan bouwt de zwerm het op.
+  // Na de intro: elk blok onder de vouw wacht tot het in beeld scrolt. Dan typt de zwerm de koppen,
+  // terwijl de rest van het blok vervaagt in beeld.
   // De laag hangt in de sectie zelf, zodat de bouw gewoon meescrolt.
   function blocks() {
     const pending = new Map();
@@ -327,6 +341,7 @@
       const s = host.getBoundingClientRect();
       const units = collect(el, s.left, s.top, () => true);
       if (!units.length) continue;
+      for (const u of units) if (!u.el.matches(HEAD)) u.kind = "fade";
       hide(units);
       pending.set(el, { host, units });
     }
@@ -343,7 +358,10 @@
         if (!groups.has(p.host)) groups.set(p.host, []);
         groups.get(p.host).push(...p.units);
       }
-      for (const [host, units] of groups) {
+      for (const [host, found] of groups) {
+        revealSoft(found.filter((u) => u.kind === "fade"));
+        const units = found.filter((u) => u.kind !== "fade");
+        if (!units.length) continue;
         const layer = document.createElement("div");
         layer.className = "swarm-block";
         host.appendChild(layer);
@@ -351,7 +369,7 @@
         const top = Math.min(...units.map((u) => u.box.top));
         const bottom = Math.max(...units.map((u) => u.box.bottom));
         build({
-          layer, units, W, n: Math.min(units.length, W < 700 ? 2 : 4), safety: 9000,
+          layer, units, W, n: Math.min(units.length, W < 700 ? 3 : 5), speed: SPEED_BLOCK, safety: 4000,
           start: (i) => [i % 2 ? W + 30 : -30, top + Math.random() * (bottom - top + 120) - 60],
         }).then(() => fadeOut(layer), () => { revealSoft(units); fadeOut(layer); });
       }
@@ -361,10 +379,12 @@
     // Verandert de opmaak (ander venster), dan kloppen de posities niet meer: laat alles meteen zien.
     // Alleen bij een andere breedte: op mobiel verandert de hoogte al bij het scrollen (adresbalk).
     const w0 = innerWidth;
-    const onResize = () => {
-      if (innerWidth === w0) return;
+    const onResize = () => { if (innerWidth !== w0) dropBlocks(); };
+    dropBlocks = () => {
+      dropBlocks = () => {};
       removeEventListener("resize", onResize);
-      for (const [el, p] of pending) { reveal(p.units); io.unobserve(el); }
+      io.disconnect();
+      for (const p of pending.values()) reveal(p.units);
       pending.clear();
     };
     addEventListener("resize", onResize);

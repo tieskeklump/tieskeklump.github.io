@@ -16,7 +16,13 @@
   // Het veld volgt een afgevlakte muispositie (sm); w is hoe sterk de muis meedoet (0..1).
   const sm = { x: 0, y: 0, w: 0 };
   const PULL = 150, SWIRL = 2.4; // straal en kracht van de kolk rond de muis
-  let W = 0, H = 0, ps = [], t = 0;
+  // Zonder muisbeweging loopt het veld na IDLE ms in SLOW ms uit tot stilstand; bewegen wekt het in WAKE ms.
+  const IDLE = 20000, SLOW = 4000, WAKE = 900;
+  // Rond de tekst van de hero: tot CLEAR px onzichtbaar (ruimer dan de langste staart), daarna in SOFT px zacht op.
+  const CLEAR = 30, SOFT = 130;
+  let lines = []; // tekstregels van de hero, in canvas-px
+  let W = 0, H = 0, ps = [], t = performance.now() / 1000;
+  let pace = 1, active = 0; // pace: 1 = volle snelheid, 0 = stil; active: tijd van de laatste activiteit
 
   function layout() {
     const r = cv.getBoundingClientRect();
@@ -24,6 +30,18 @@
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const range = document.createRange();
+    lines = [...cv.parentElement.querySelectorAll("h1, .lead")].flatMap((el) => {
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map((q) => ({ l: q.left - r.left, r: q.right - r.left, t: q.top - r.top, b: q.bottom - r.top }));
+    });
+  }
+
+  // Hoe zichtbaar een lijntje op deze plek mag zijn: 0 bij de tekst, vloeiend naar 1 verderop.
+  function room(x, y) {
+    let d = CLEAR + SOFT;
+    for (const q of lines) d = Math.min(d, Math.hypot(Math.max(q.l - x, 0, x - q.r), Math.max(q.t - y, 0, y - q.b)));
+    return smooth(Math.max(0, d - CLEAR) / SOFT);
   }
 
   // Het veld verandert zichtbaar: de stromen schuiven en draaien, de wervels worden langzaam
@@ -88,7 +106,7 @@
       p.age += k;
       if (!p.dying && ((p.life -= k) < 0 || p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10)) p.dying = true;
       if (p.dying && (p.out -= k / FADE) <= 0) { spawn(p); continue; }
-      const fade = smooth(Math.min(1, p.age / FADE)) * smooth(Math.max(0, p.out));
+      const fade = smooth(Math.min(1, p.age / FADE)) * smooth(Math.max(0, p.out)) * room(p.x, p.y);
       const level = Math.round(fade * STEPS);
       if (!level) continue; // nog (of weer) onzichtbaar
       const path = (p.pk ? bold : thin)[level - 1];
@@ -113,8 +131,12 @@
     if (!visible || document.hidden || root.dataset.intro) return;
     const k = Math.min((now - last) / 16.67, 3);
     last = now;
-    t = now / 1000;
-    frame(k);
+    const ms = k * 16.67, idle = now - active > IDLE;
+    pace = idle ? Math.max(0, pace - ms / SLOW) : Math.min(1, pace + ms / WAKE);
+    if (!pace) return; // staat stil: het laatste beeld blijft staan tot wake()
+    const v = smooth(pace);
+    t += (ms / 1000) * v; // eigen klok, zodat het veld na een pauze niet verspringt
+    frame(k * v);
     raf = requestAnimationFrame(loop);
   }
   function start() {
@@ -122,21 +144,25 @@
     last = performance.now();
     raf = requestAnimationFrame(loop);
   }
+  function wake() { active = performance.now(); start(); }
 
   function refresh() {
     layout();
     if (W !== lastW) { lastW = W; init(); }
     if (reduce) { for (const p of ps) p.age = FADE; frame(0); } // stilstaand beeld
+    wake(); // een nieuwe maat wist het canvas: opnieuw tekenen
   }
   refresh();
   new ResizeObserver(refresh).observe(cv);
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(cv);
-  document.addEventListener("visibilitychange", start);
-  document.addEventListener("swarm:done", start);
+  document.fonts.ready.then(refresh); // met het echte lettertype zijn de tekstregels anders van breedte
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }).observe(cv);
+  document.addEventListener("visibilitychange", wake);
+  document.addEventListener("swarm:done", wake);
   addEventListener("pointermove", (e) => {
     const r = cv.getBoundingClientRect();
     m.x = e.clientX - r.left; m.y = e.clientY - r.top;
+    wake();
   }, { passive: true });
   document.addEventListener("pointerleave", () => { m.x = m.y = -1e4; });
-  start();
+  wake();
 })();

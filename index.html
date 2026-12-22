@@ -4,16 +4,16 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Thijs Klumpenaar | Freelance data- en platformarchitect</title>
-<meta name="description" content="Thijs Klumpenaar is freelance data- en platformarchitect: dataplatforms, data warehousing, data-integratie en applicaties die meegroeien met je organisatie, met Microsoft Azure als basis en open source waar dat past." />
+<meta name="description" content="Thijs Klumpenaar automatiseert en beveiligt Azure-omgevingen, voor bedrijven zonder eigen IT-team en voor IT-teams die er tijdelijk iemand bij zoeken." />
 <meta name="author" content="Thijs Klumpenaar" />
 <meta property="og:title" content="Thijs Klumpenaar | Freelance data- en platformarchitect" />
-<meta property="og:description" content="Dataplatforms, data warehousing, data-integratie en applicaties die meegroeien met je organisatie, met Microsoft Azure als basis en open source waar dat past." />
+<meta property="og:description" content="Automatisering en security van Azure-omgevingen, voor bedrijven zonder eigen IT-team en voor IT-teams die er tijdelijk iemand bij zoeken." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://klumpenaar.it/" />
 <meta property="og:image" content="https://klumpenaar.it/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Thijs Klumpenaar: data en platforms, gebouwd om te schalen." />
+<meta property="og:image:alt" content="Klumpenaar. Ik automatiseer en beveilig alles binnen je Azure-omgeving." />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="favicon.ico" sizes="32x32" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -72,28 +72,17 @@
 
   /* Hero */
   .hero { padding: clamp(4.5rem, 13vh, 8rem) 0 clamp(4rem, 10vh, 6rem); }
-  .hero h1 { font: 600 clamp(2.5rem, 6.8vw, 4.8rem)/1.02 var(--display); color: var(--ink); letter-spacing: -0.022em; max-width: 16ch; }
+  .hero h1 { font: 600 clamp(2.5rem, 6.8vw, 4.8rem)/1.02 var(--display); color: var(--ink); letter-spacing: -0.022em; max-width: 19ch; }
+  @media (min-width: 360px) { .hero h1 span { white-space: nowrap; } }
   .hero .lead { font-size: clamp(1.15rem, 2.1vw, 1.35rem); max-width: 40ch; margin-top: 1.5rem; }
   .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2.3rem; }
   .btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 1rem; padding: 0.9rem 1.6rem; border-radius: 999px; }
   .btn-blue { background: var(--blue); color: #fff; }
   .btn-blue:hover { background: var(--blue-dark); }
-  .btn-soft { background: var(--chip); color: var(--blue); }
-  .btn-soft:hover { background: #D3E4F4; }
 
   /* Secties */
   section { padding: clamp(4rem, 10vh, 6.5rem) 0; }
   h2 { font: 600 clamp(1.9rem, 4.2vw, 2.7rem)/1.1 var(--display); color: var(--ink); letter-spacing: -0.018em; margin-bottom: 1.5rem; }
-
-  /* Over mij */
-  .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: start; }
-  .about p { font-size: clamp(1.08rem, 1.7vw, 1.2rem); color: #2F3743; max-width: 44ch; }
-  .about p + p { margin-top: 1.1rem; }
-  .facts { display: grid; gap: 1.3rem; padding-top: 0.4rem; }
-  .facts div { padding-left: 1.1rem; border-left: 3px solid var(--chip); }
-  .facts dt { font-size: 0.9rem; }
-  .facts dd { font: 600 1.25rem/1.3 var(--display); color: var(--ink); }
-  .facts dd a { color: var(--blue); text-underline-offset: 4px; }
 
   /* Diensten */
   .band { background: var(--soft); }
@@ -102,10 +91,102 @@
   .service + .service { border-top: 1px solid #E1EAF3; }
   .service h3 { font: 600 1.35rem/1.25 var(--display); color: var(--ink); letter-spacing: -0.01em; }
   .service p { color: #2F3743; max-width: 58ch; }
-  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.9rem; }
-  .tags li { background: var(--chip); color: var(--blue); font-size: 0.8rem; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 999px; }
-  .note { margin-top: 2.2rem; max-width: 62ch; }
-  .note a { color: var(--blue); font-weight: 600; text-underline-offset: 4px; }
+  .intro a { color: var(--blue); font-weight: 600; text-underline-offset: 4px; }
+
+  /* Homelab: doorsnede van het huis; huis, vloeren en kabels tekent lab.js */
+  #homelab .intro { margin-bottom: 1.6rem; }
+  .flows { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .flows button { font: 600 0.95rem/1.2 var(--body); color: var(--blue); background: #fff; border: 0; border-radius: 999px; min-height: 44px; padding: 0.6rem 1.15rem; cursor: pointer; }
+  .flows button:hover { background: #D3E4F4; }
+  .flows button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+  .flow-text { display: grid; margin-top: 1rem; max-width: 60ch; min-height: 3.3em; color: #2F3743; }
+  .flow-text div { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s 0.35s; }
+  .flow-text div.on { opacity: 1; visibility: visible; transition: opacity 0.35s ease 0.1s; }
+  .lab { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); margin-top: 2.6rem; }
+  .lab-home { grid-area: 2 / 1 / 4 / 7; margin: 0 -1.5rem; }
+  .lab-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; pointer-events: none; }
+  .house { fill: #fff; }
+  .floors { fill: none; stroke: var(--chip); stroke-width: 4; stroke-linecap: round; }
+  .cable { fill: none; stroke: #B4D0E6; stroke-width: 2.5; opacity: 0; transition: opacity 0.9s ease, stroke 0.4s ease; }
+  .cable.on { opacity: 1; }
+  .routes { opacity: 0; }
+  .lab.ready .routes.in { opacity: 1; transition: opacity 0.6s ease; }
+  .route { fill: none; stroke: var(--blue); stroke-width: 4; stroke-linejoin: round; }
+  .tip { fill: var(--blue); }
+  /* Gestippeld: hier loopt een kopie van het verkeer */
+  .mirror { stroke-linecap: round; }
+  .cable.mirror { stroke-width: 3.5; stroke-dasharray: 0.1 8; }
+  .route.mirror { stroke-width: 4.5; stroke-dasharray: 0.1 9; }
+  .lab[data-flow="security"] .cable.mirror { opacity: 0; }
+  .lab-node { position: relative; z-index: 2; grid-column: span 2; text-align: center; }
+  .lab-node h3 { font: 600 1.2rem/1.25 var(--display); color: var(--ink); letter-spacing: -0.01em; }
+  .lab-node h3 a { color: var(--blue); text-underline-offset: 4px; }
+  .lab-node p { font-size: 0.95rem; line-height: 1.5; color: #2F3743; max-width: 27ch; margin: 0.25rem auto 0; }
+  .lab-node p { text-wrap: balance; }
+  /* Per stroom een eigen beschrijving, op dezelfde plek gestapeld zodat niets verspringt */
+  .say { display: grid; }
+  .say span { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s; }
+  .say span.on { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.15s; }
+  .kit { display: block; }
+  .kit svg { display: block; width: 100%; height: auto; }
+  .lab-node.sky { grid-row: 1; align-self: end; margin-bottom: 4.4rem; }
+  .lab-node.sky .kit { width: 52px; margin: 0 auto 0.7rem; }
+  .lab-node.repo { margin-top: 6.2rem; margin-bottom: 6.6rem; }
+  /* GitHub staat op het internet: het vak ligt in het grote internetvak, onder de lijnen (z-index 0) */
+  #lab-net { z-index: 0; background: #fff; border-radius: 28px; text-align: left; }
+  .net-head { display: flex; align-items: center; gap: 0.55rem; height: 1.6rem; }
+  #lab-net .kit { width: 1.5rem; margin: 0; }
+  .lab[data-flow="open"] #lab-net p { color: #93A7B9; }
+  /* De switch staat overal in de route, maar zijn tekst voegt alleen in het overzicht en bij security iets toe */
+  .lab:is([data-flow="platform"], [data-flow="open"], [data-flow="auto"]) #lab-switch h3 { color: #8FA6BA; }
+  .lab:is([data-flow="platform"], [data-flow="open"], [data-flow="auto"]) #lab-switch p { color: #93A7B9; }
+  .lab-git { z-index: 0; grid-area: 1 / 1 / 2 / 5; margin: 3.4rem 0 5.1rem -0.4rem; padding: 0.9rem 1.1rem; background: var(--soft); border-radius: 20px; display: flex; align-items: flex-start; gap: 0.55rem; font: 600 1.2rem/1.4rem var(--display); color: var(--ink); }
+  .lab-git svg { width: 1.4rem; height: 1.4rem; fill: currentColor; transition: fill 0.4s ease; }
+
+  /* Gekozen stroom: wat niet meedoet, wordt lichtblauw (geen grijze doorzichtigheid) */
+  .lab-node :is(h3, h3 a, p), .lab-git { transition: color 0.4s ease; }
+  .kit svg * { transition: fill 0.4s ease, stroke 0.4s ease; }
+  .rest :is(h3, h3 a), .lab-git.rest { color: #8FA6BA; }
+  .rest p { color: #93A7B9; }
+  .rest h3 a:is(:hover, :focus-visible) { color: var(--blue); }
+  .rest .kit :is([fill="#16181D"], [fill="#174A6E"], [fill="#434B57"]) { fill: #CADCEA; }
+  .rest .kit [fill="#1F5F8B"] { fill: #D6E5F1; }
+  .rest .kit :is([fill="#9CC3E2"], [fill="#8EC1E6"], [fill="#CFE4F5"], [fill="#F2F7FC"]) { fill: #EFF5FA; }
+  .rest .kit [stroke] { stroke: #E6EFF7; }
+  .picked .cable.on { stroke: #DCE8F2; }
+  #lab-desktop .kit { width: 190px; }
+  #lab-switch .kit { width: 122px; }
+  #lab-muziek .kit { width: 120px; }
+  #lab-vloot .kit, #lab-security .kit { width: 132px; }
+  /* De switch staat midden in huis, want alle machines hangen eraan; ze staan eromheen */
+  @media (min-width: 861px) {
+    #lab-srdp, #lab-muziek { grid-column: 1 / 3; }
+    #lab-datavloot, #lab-switch, #lab-vloot { grid-column: 3 / 5; }
+    #lab-security { grid-column: 5 / 7; }
+    #lab-net { grid-column: 1 / 7; align-self: stretch; margin: 0 -1.5rem 4rem; padding: 1.1rem 1.5rem; }
+    #lab-net p { position: absolute; right: 1.5rem; bottom: 2.6rem; width: calc((100% - 3rem) / 3); max-width: none; margin: 0; text-align: center; align-items: end; }
+    .lab-node.up { grid-row: 2; align-self: end; justify-self: center; margin-top: 8rem; }
+    .lab-node.low { grid-row: 3; margin: 3.6rem 0 2.2rem; }
+    .lab-node.low .kit { margin: 0 auto 1.1rem; }
+    /* Elke tekening onderaan op dezelfde plank: de luidspreker is 108px hoog */
+    #lab-vloot .kit { margin-top: 48px; }
+    #lab-security .kit { margin-top: 75px; }
+    .lab #lab-desktop { grid-column: 1 / 4; justify-self: start; margin-left: 1.5rem; }
+    /* De kabel van de werkplek loopt onderlangs en die van het internet door het midden: tekst ernaast */
+    .beside { position: absolute; text-align: left; }
+    .beside p { margin-left: 0; }
+    #lab-desktop .beside { left: calc(100% + 18px); bottom: 2.1rem; width: 11.5rem; }
+    #lab-switch .beside { left: calc(50% + 16px); bottom: calc(100% + 8px); width: 12.5rem; }
+    /* Bijschrift bij de kabel met het gekopieerde verkeer */
+    #lab-security .copy { position: absolute; left: calc(50% + 16px); top: -1.4rem; width: 8.2rem; margin: 0; text-align: left; font-weight: 600; color: var(--blue); transition: opacity 0.3s ease; }
+    /* Alleen tonen waar de kopie het onderwerp is */
+    .lab:is([data-flow="platform"], [data-flow="open"], [data-flow="auto"]) #lab-security .copy { opacity: 0; }
+  }
+  @media (min-width: 861px) and (max-width: 1050px) {
+    #lab-desktop .kit { width: 160px; }
+    #lab-desktop .beside { left: calc(100% + 14px); width: 9rem; }
+    .lab-node.up { margin-top: 9.4rem; }
+  }
 
   /* Contact */
   .contact-panel { background: var(--blue); color: #fff; border-radius: 32px; padding: clamp(2.2rem, 6vw, 4rem); display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem 4rem; align-items: end; }
@@ -123,8 +204,25 @@
   /* Responsive */
   @media (max-width: 860px) {
     nav a:not(.pill) { display: none; }
-    .about, .contact-panel, .service { grid-template-columns: 1fr; }
+    .contact-panel, .service { grid-template-columns: 1fr; }
     footer .push { margin-left: 0; }
+    /* Homelab onder elkaar, met één kabel langs de linkerkant */
+    .lab { display: block; padding-left: 2.4rem; }
+    .lab-home { position: absolute; margin: 0; left: -0.7rem; right: -0.7rem; top: var(--home-top, 0); bottom: 0; }
+    .lab .lab-node { display: block; text-align: left; margin: 0 0 1.4rem; }
+    .lab .lab-node.sky .kit { width: 44px; }
+    .lab .lab-git { position: absolute; margin: 0; left: 1.5rem; right: -0.7rem; top: 3rem; height: calc(var(--git-h, 13rem) - 3rem); padding: 0.8rem 0.9rem; right: 0.1rem; }
+    .lab #lab-datavloot { padding-top: 5.7rem; margin-bottom: 0.9rem; }
+    .lab #lab-srdp { margin-bottom: calc(var(--net-more, 1.5rem) + 5rem); }
+    .lab #lab-net { position: absolute; margin: 0; left: -0.7rem; right: -0.7rem; top: 0; height: calc(var(--git-h, 13rem) + var(--net-more, 1.5rem) + 1.8rem); padding: 0.9rem 0.9rem 0.9rem 3.1rem; }
+    .lab #lab-net p { position: absolute; top: calc(var(--git-h, 13rem) + 0.8rem); left: 3.1rem; right: 0.9rem; margin: 0; }
+    .lab .lab-node p { max-width: 34ch; margin-left: 0; }
+    .lab .lab-node .kit { margin: 0 0 0.6rem; }
+    .lab #lab-muziek .kit { width: 88px; }
+    .lab #lab-desktop .kit { width: 130px; }
+    .lab #lab-security .copy { display: none; } /* de beschrijving eronder zegt hier hetzelfde */
+    .lab .lab-home + .lab-node { padding-top: 4.6rem; }
+    .lab .lab-node:last-child { margin: 0; padding-bottom: 1.8rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -134,15 +232,15 @@
   /* Hero-visual (field.js): komt pas op na de intro */
   .hero { position: relative; overflow: hidden; }
   .hero .wrap { position: relative; z-index: 1; }
-  /* Zacht vervagen naar alle randen: links (achter de tekst), rechts, boven en onder. */
+  /* Zacht vervagen naar alle randen: links (achter de tekst), rechts, boven en onder. Rond de tekst zelf doet field.js dat. */
   #field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 1.4s ease;
-    --fade-x: linear-gradient(90deg, transparent 22%, #000 58%, #000 86%, transparent);
+    --fade-x: linear-gradient(90deg, transparent 46%, #000 72%, #000 88%, transparent);
     --fade-y: linear-gradient(180deg, transparent, #000 18%, #000 76%, transparent);
     -webkit-mask-image: var(--fade-x), var(--fade-y); -webkit-mask-composite: source-in;
     mask-image: var(--fade-x), var(--fade-y); mask-composite: intersect; }
   html[data-intro] #field { opacity: 0; transition: none; }
   @media (max-width: 860px) {
-    #field { opacity: 0.5; --fade-x: linear-gradient(90deg, transparent, #000 40%, #000 85%, transparent); }
+    #field { display: none; } /* tekst vult hier de hele breedte; field.js rust dan vanzelf */
   }
 
   /* Zwerm per blok na de intro (swarm.js): de laag scrolt mee met de sectie */
@@ -186,9 +284,8 @@
   <div class="wrap">
     <a class="brand" href="#top">Klumpenaar<span>.</span></a>
     <nav>
-      <a href="#over">Over</a>
       <a href="#diensten">Diensten</a>
-      <a href="#open-source">Open source</a>
+      <a href="#homelab">Homelab</a>
       <a class="pill" href="#contact">Contact</a>
     </nav>
   </div>
@@ -199,81 +296,117 @@
   <div class="hero">
     <canvas id="field" aria-hidden="true"></canvas>
     <div class="wrap">
-      <h1>Data en platforms, gebouwd om te schalen.</h1>
-      <p class="lead">Freelance data- en platformarchitect. Ik bouw dataplatforms, datastromen en applicaties die meegroeien met je organisatie, met Microsoft Azure als basis en open source waar dat past.</p>
+      <h1>Ik automatiseer en beveilig alles binnen je <span>Azure-omgeving.</span></h1>
+      <p class="lead">Ik ben Thijs Klumpenaar, freelance data- en platformarchitect. Ik werk voor bedrijven zonder eigen IT-team en voor IT-teams die er tijdelijk iemand bij zoeken.</p>
       <div class="actions">
-        <a class="btn btn-blue" href="#contact">Neem contact op</a>
-        <a class="btn btn-soft" href="#diensten">Bekijk diensten</a>
+        <a class="btn btn-blue" href="mailto:thijs@klumpenaar.it">Mail me</a>
       </div>
     </div>
   </div>
 
-  <!-- OVER -->
-  <section id="over">
-    <div class="wrap about">
-      <div>
-        <h2>Over mij</h2>
-        <p>Ik ben Thijs Klumpenaar, IT-professional met een achtergrond in data warehousing, data science en platformbeheer. Ik voel me het meest thuis in Microsoft Azure, maar waar het past kies ik liever voor open source.</p>
-        <p>Mijn werkwijze: alles als code en alles via pipelines. Zo is je omgeving reproduceerbaar, kan je eigen team het beheer overnemen en groeit het mee zonder handwerk.</p>
-      </div>
-      <dl class="facts">
-        <div><dt>Rol</dt><dd>Freelance / ZZP</dd></div>
-        <div><dt>Focus</dt><dd>Data, platforms &amp; AI</dd></div>
-        <div><dt>Expertise</dt><dd>Microsoft Azure</dd></div>
-        <div><dt>Rode draad</dt><dd>Schaalbare software</dd></div>
-      </dl>
-    </div>
-  </section>
-
   <!-- DIENSTEN -->
-  <section class="band" id="diensten">
+  <section id="diensten">
     <div class="wrap">
       <h2>Diensten</h2>
-      <p class="intro">Waar je me voor kunt inschakelen, meestal met Microsoft Azure als basis.</p>
       <div class="service">
-        <h3>Azure-platform &amp; automatisering</h3>
-        <div>
-          <p>Een Azure-omgeving die veilig, betaalbaar en beheersbaar is: goed ingericht, automatisch uitgerold en scherp op kosten en performance.</p>
-          <ul class="tags"><li>Bicep</li><li>Azure DevOps</li><li>CI/CD</li><li>Entra ID</li><li>Azure Monitor</li></ul>
-        </div>
+        <h3>Bouw en beheer van applicaties</h3>
+        <p>Ik ontwikkel webapplicaties, API's en koppelingen op Azure, meestal in C# en Blazor. Ook het beheer verzorg ik volledig, van updates en monitoring tot verdere ontwikkeling.</p>
       </div>
       <div class="service">
-        <h3>Applicaties bouwen &amp; beheren</h3>
-        <div>
-          <p>Webapplicaties, API's en koppelingen op Azure: bouwen, uitrollen en beheren, zodat ze blijven presteren als het gebruik groeit.</p>
-          <ul class="tags"><li>.NET / C#</li><li>Blazor</li><li>Web Apps</li><li>Container Apps</li><li>Azure Functions</li></ul>
-        </div>
+        <h3>Automatisering en DevOps</h3>
+        <p>Ik leg de inrichting van je Azure-omgeving vast met Infrastructure as Code (IaC) en automatiseer de uitrol via Azure DevOps. Daardoor is elke wijziging terug te vinden en voer je updates uit met één druk op de knop.</p>
       </div>
       <div class="service">
-        <h3>Data warehousing</h3>
-        <div>
-          <p>Een datawarehouse als één bron van waarheid: goed gemodelleerd, betrouwbaar geladen en klaar voor rapportage en analyse.</p>
-          <ul class="tags"><li>Azure SQL</li><li>Datamodellering</li><li>Power BI</li></ul>
-        </div>
+        <h3>Toegang en security</h3>
+        <p>Ik richt Entra ID in en breng bestaande rechten op orde, zodat medewerkers alleen toegang hebben tot wat ze nodig hebben. Ook controleer ik de security van je applicaties en verhelp ik zwakke plekken.</p>
       </div>
       <div class="service">
-        <h3>Data-integratie &amp; orchestratie</h3>
-        <div>
-          <p>Datastromen van bronsysteem tot datawarehouse die betrouwbaar laden, met data science als fundament voor analyses.</p>
-          <ul class="tags"><li>Azure Data Factory</li><li>Azure Storage</li></ul>
-        </div>
+        <h3>AI-driven software factory</h3>
+        <p>Ik richt een ontwikkelomgeving in waarin AI-agents zelfstandig software bouwen, testen en opleveren. Je team bepaalt wat er gemaakt wordt en beoordeelt het resultaat. Alle acties van de agents ingeperkt, gelogd en traceerbaar.</p>
       </div>
-      <p class="note">Daarnaast verzorg ik <strong>cursussen en begeleiding in werken met AI</strong>: slim en verantwoord AI inzetten in je dagelijkse werk. <a href="#contact">Vraag naar de mogelijkheden</a></p>
     </div>
   </section>
 
-  <!-- OPEN SOURCE -->
-  <section id="open-source">
-    <div class="wrap about">
-      <div>
-        <h2>Open source</h2>
-        <p>Naast mijn vaste werkzaamheden werk ik mee aan <strong>DataVloot</strong>, een volledig open-source data- en AI-platform. Het combineert open-source Python-tools als Dagster, dbt en DuckDB tot één samenwerkend geheel. Alles is van jou, je kunt overal in kijken en je zit nergens aan vast.</p>
-        <ul class="tags"><li>Dagster</li><li>dlt</li><li>dbt</li><li>DuckDB</li><li>Python</li></ul>
+  <!-- HOMELAB -->
+  <section class="band" id="homelab">
+    <div class="wrap">
+      <h2>Mijn homelab</h2>
+      <p class="intro">Ik werk mee aan <a href="https://datavloot.nl" target="_blank" rel="noopener">DataVloot</a> en <a href="https://srdphub.com" target="_blank" rel="noopener">SRDP</a>, twee open source dataplatforms. Thuis draait mijn eigen DataVloot, dus wat er niet goed werkt, merk ik zelf. Kies een stroom en volg hem door het huis.</p>
+      <div class="flows" role="group" aria-label="Datastromen">
+        <button type="button" data-flow="alles" aria-pressed="true">Overzicht</button>
+        <button type="button" data-flow="platform" aria-pressed="false">Mijn dataplatform</button>
+        <button type="button" data-flow="open" aria-pressed="false">Open source</button>
+        <button type="button" data-flow="security" aria-pressed="false">Security</button>
+        <button type="button" data-flow="auto" aria-pressed="false">Beheer</button>
       </div>
-      <dl class="facts">
-        <div><dt>Project</dt><dd><a href="https://datavloot.nl" target="_blank" rel="noopener">datavloot.nl</a></dd></div>
-        <div><dt>Code</dt><dd><a href="https://github.com/datavloot/datavloot-toolkit" target="_blank" rel="noopener">GitHub</a></dd></div>
-      </dl>
+      <div class="flow-text" aria-live="polite">
+        <div class="on" data-flow="alles">Een desktop om op te bouwen, een mini-pc met mijn eigen DataVloot en een mini-pc die het netwerk bewaakt.</div>
+        <div data-flow="platform">Mijn luistergedrag, mijn netwerklogs en publieke databronnen komen hier samen. Met dlt, dbt, DuckDB en Dagster maak ik er dashboards van.</div>
+        <div data-flow="open">Wat ik in mijn eigen DataVloot tegenkom, los ik op mijn desktop op. Daarna gaat het als pull request naar GitHub, net als mijn werk aan SRDP.</div>
+        <div data-flow="security">Port mirroring geeft het security center een kopie van het bekabelde internetverkeer. Zeek en Suricata zoeken daarin naar iets verdachts.</div>
+        <div data-flow="auto">Ansible beheert beide mini-pc's vanaf de desktop. De hele inrichting staat als code in Git.</div>
+      </div>
+      <div class="lab">
+        <div class="lab-node sky" id="lab-net">
+          <div class="net-head">
+            <span class="kit" aria-hidden="true"><svg viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="25" fill="#1F5F8B"/><path d="M1 26h50M26 1v50M26 1c-15 15-15 35 0 50M26 1c15 15 15 35 0 50" fill="none" stroke="#CFE4F5" stroke-width="3"/>
+            </svg></span>
+            <h3>Internet</h3>
+          </div>
+          <p class="say"><span class="on">Publieke databronnen</span><span data-for="platform">Aardbevingen van USGS en paginaweergaven van Wikimedia</span><span data-for="security">In- en uitgaand verkeer</span></p>
+        </div>
+        <div class="lab-git"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></div>
+        <div class="lab-node sky repo" id="lab-datavloot">
+          <h3><a href="https://github.com/datavloot/datavloot-toolkit" target="_blank" rel="noopener">DataVloot</a></h3>
+          <p>datavloot/datavloot-toolkit</p>
+        </div>
+        <div class="lab-node sky repo" id="lab-srdp">
+          <h3><a href="https://github.com/srdp-hub/srdp" target="_blank" rel="noopener">SRDP</a></h3>
+          <p>srdp-hub/srdp</p>
+        </div>
+        <div class="lab-home" aria-hidden="true"></div>
+        <div class="lab-node up" id="lab-switch">
+          <span class="kit" aria-hidden="true"><svg viewBox="7 45 136 27">
+            <rect x="7" y="45" width="136" height="27" rx="5" fill="#174A6E"/>
+            <g fill="#F2F7FC"><rect x="16" y="55" width="11" height="10" rx="1.5"/><rect x="31" y="55" width="11" height="10" rx="1.5"/><rect x="46" y="55" width="11" height="10" rx="1.5"/><rect x="61" y="55" width="11" height="10" rx="1.5"/><rect x="78" y="55" width="11" height="10" rx="1.5"/><rect x="93" y="55" width="11" height="10" rx="1.5"/><rect x="108" y="55" width="11" height="10" rx="1.5"/><rect x="123" y="55" width="11" height="10" rx="1.5"/></g>
+          </svg></span>
+          <div class="beside"><h3>Managed switch</h3><p class="say"><span class="on">Verbindt de bekabelde apparaten en laat het security center meekijken</span><span data-for="security">Stuurt een kopie van het bekabelde internetverkeer naar het security center</span></p></div>
+        </div>
+        <div class="lab-node up" id="lab-desktop">
+          <span class="kit" aria-hidden="true"><svg viewBox="0 14 190 116">
+            <rect y="14" width="126" height="84" rx="8" fill="#16181D"/><rect x="6" y="20" width="114" height="68" rx="3" fill="#F2F7FC"/>
+            <g stroke-width="4" stroke-linecap="round"><path d="M16 32h26M16 54h18M28 65h30M16 76h12" stroke="#1F5F8B"/><path d="M50 32h40M28 43h52M42 54h34M66 65h22" stroke="#9CC3E2"/></g>
+            <path d="M54 98h18v24H54z" fill="#434B57"/><rect x="36" y="122" width="54" height="8" rx="3" fill="#16181D"/>
+            <rect x="142" y="22" width="48" height="108" rx="7" fill="#1F5F8B"/><path d="M152 36h28M152 45h28" stroke="#174A6E" stroke-width="3" stroke-linecap="round"/><circle cx="166" cy="64" r="4" fill="#CFE4F5"/><path d="M152 104h28M152 111h28M152 118h28" stroke="#174A6E" stroke-width="3" stroke-linecap="round"/>
+          </svg></span>
+          <div class="beside"><h3>Werkplek</h3><p class="say"><span class="on">Linux-desktop waar ik mijn bijdragen schrijf en test</span><span data-for="open">Hier bouw en test ik elke verbetering voor GitHub</span><span data-for="auto">Vanaf hier beheer ik beide mini-pc's met Ansible</span></p></div>
+        </div>
+        <div class="lab-node low" id="lab-muziek">
+          <span class="kit" aria-hidden="true"><svg viewBox="0 22 120 108">
+            <rect y="22" width="56" height="108" rx="8" fill="#174A6E"/><circle cx="28" cy="48" r="11" fill="#9CC3E2"/><circle cx="28" cy="48" r="4" fill="#174A6E"/><circle cx="28" cy="94" r="21" fill="#9CC3E2"/><circle cx="28" cy="94" r="14" fill="#1F5F8B"/><circle cx="28" cy="94" r="5" fill="#CFE4F5"/>
+            <rect x="66" y="100" width="54" height="30" rx="5" fill="#16181D"/><circle cx="108" cy="115" r="3" fill="#8EC1E6"/><path d="M75 115h18" stroke="#434B57" stroke-width="3" stroke-linecap="round"/>
+          </svg></span>
+          <h3>Muziekserver</h3>
+          <p class="say"><span class="on">Roon speelt alle muziek in huis</span><span data-for="platform">Roon geeft door welke muziek ik luister en wanneer</span></p>
+        </div>
+        <div class="lab-node low" id="lab-vloot">
+          <span class="kit" aria-hidden="true"><svg viewBox="31 32 88 40">
+            <rect x="31" y="32" width="88" height="40" rx="7" fill="#1F5F8B"/><path d="M31 44v-5a7 7 0 0 1 7-7h74a7 7 0 0 1 7 7v5z" fill="#174A6E"/>
+            <rect x="42" y="53" width="15" height="8" rx="1.5" fill="#CFE4F5"/><rect x="63" y="53" width="15" height="8" rx="1.5" fill="#CFE4F5"/><circle cx="105" cy="57" r="4.5" fill="none" stroke="#CFE4F5" stroke-width="2"/>
+          </svg></span>
+          <h3>Mijn eigen DataVloot</h3>
+          <p class="say"><span class="on">Server die altijd aanstaat, met automatische back-ups</span><span data-for="platform">Verzamelt alles op één plek, en host dashboards</span><span data-for="open">Draait elke dag, dus hier merk ik als eerste wat beter kan</span><span data-for="security">Verzamelt de netwerklogs, en daar maak ik dashboards over</span><span data-for="auto">Staat als code in Git, met elke nacht een back-up</span></p>
+        </div>
+        <div class="lab-node low" id="lab-security">
+          <span class="kit" aria-hidden="true"><svg viewBox="15 42 120 30">
+            <rect x="15" y="42" width="120" height="30" rx="5" fill="#16181D"/><circle cx="122" cy="57" r="4.5" fill="none" stroke="#8EC1E6" stroke-width="2"/><rect x="25" y="53" width="13" height="8" rx="1.5" fill="#8EC1E6"/><rect x="43" y="53" width="13" height="8" rx="1.5" fill="#8EC1E6"/><path d="M68 52v10M75 52v10M82 52v10M89 52v10M96 52v10M103 52v10" stroke="#434B57" stroke-width="3" stroke-linecap="round"/>
+          </svg></span>
+          <h3>Security center</h3>
+          <p class="say"><span class="on">Monitort mijn netwerk en het bekabelde internetverkeer</span><span data-for="platform">Levert zijn netwerklogs aan mijn DataVloot</span><span data-for="security">Zoekt verdachte verbindingen en stuurt me een melding</span><span data-for="auto">Staat als code in Git, net als mijn DataVloot-machine</span></p>
+          <p class="copy">Kopie van het bekabelde internetverkeer</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -283,7 +416,7 @@
       <div class="contact-panel">
         <div>
           <h2>Stuur me een berichtje!</h2>
-          <p>Heb je een vraag, een opdracht of gewoon zin om te sparren over data, Azure of AI? Ik denk graag mee!</p>
+          <p>Heb je een vraag, een opdracht of gewoon zin om te sparren over Azure of security? Ik denk graag mee!</p>
         </div>
         <div>
           <a class="mail" href="mailto:thijs@klumpenaar.it">thijs@klumpenaar.it</a>
@@ -308,6 +441,7 @@
 </script>
 <script src="swarm.js"></script>
 <script src="field.js"></script>
+<script src="lab.js"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "8d10790582cd4a89af44f0e6a52eae75"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
